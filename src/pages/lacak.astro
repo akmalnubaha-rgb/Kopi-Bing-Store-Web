@@ -1,0 +1,326 @@
+---
+// Halaman lacak paket: kopibing.id/lacak/<kode> (rewrite di vercel.json), data dari /api/lacak.
+//
+// SENGAJA TIDAK memakai Base.astro. Base memasang Meta Pixel, yang mengirim alamat halaman
+// utuh ke Meta, padahal alamat di sini memuat kode akses data pelanggan. Jangan pasang
+// pixel, analitik, atau skrip pihak ketiga apa pun di halaman ini.
+//
+// Tampilan mengikuti contoh yang disetujui 28 Nov 2026 (tanpa footer, tanpa tombol CS).
+const waUrl = "https://wa.me/6285161941214?text=Halo%20Kopi%20Bing%2C%20saya%20mau%20tanya";
+---
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Lacak Paket — Toko Kopi Bing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="brand">
+        <img class="logo" src="/img/logo.png" alt="" />
+        <span>Toko Kopi Bing</span>
+      </span>
+      <a class="ic-btn" href={waUrl} target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="op">
+    <div id="memuat" class="lo" role="status">Memuat status paket...</div>
+
+    <div id="tidakberlaku" class="card pesan" hidden>
+      <h1>Link tidak berlaku</h1>
+      <p>Maaf ya, Kak. Link lacak ini tidak bisa dibuka. Silakan hubungi CS kami, nanti dibantu cek paketnya.</p>
+      <a class="btn btn-kuning" href={waUrl} target="_blank" rel="noopener noreferrer">Chat WhatsApp</a>
+    </div>
+
+    <div id="putus" class="card pesan" hidden>
+      <h1>Belum bisa dimuat</h1>
+      <p>Cek sambungan internet Kakak, lalu coba lagi ya.</p>
+      <button class="btn btn-kuning" id="cobalagi" type="button">Coba lagi</button>
+    </div>
+
+    <div id="isi" hidden></div>
+    <noscript><p class="lo">Aktifkan JavaScript untuk melihat status paket.</p></noscript>
+  </main>
+</body>
+</html>
+
+<style is:global>
+  :root{
+    --birutua:#133F52; --biru:#1F7396; --kuning:#FADC56; --kabut:#E3EFF4; --tinta:#0F2A37; --isi:#33505F;
+    --redup:#5B6F7A; --latar:#F2F6F7; --garis:#D3E2E8; --garisk:#8FB0BF; --putih:#FFFFFF; --hijau:#1E8E57;
+    --oranye:#E8781E; --r-tombol:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  a{color:inherit;text-decoration:none}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--latar);color:var(--tinta);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+
+  header.top{background:var(--birutua);position:sticky;top:0;z-index:5}
+  header.top .wrap{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;min-height:56px}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:16px}
+  .brand .logo{width:36px;height:36px;border-radius:50%;display:block}
+  .ic-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#D6E9F1}
+  .ic-btn svg{width:22px;height:22px}
+
+  .op{max-width:560px;margin:0 auto;padding:16px 16px 28px}
+  .lo{text-align:center;color:var(--redup);padding:50px 0;font-size:14px;font-weight:500}
+  .sapa{color:var(--isi);font-size:14px;font-weight:600;margin:4px 0 14px}
+  .sapa b{color:var(--tinta);font-weight:800}
+
+  .nomor{font-size:12px;font-weight:700;color:var(--redup);text-align:center;margin-bottom:12px}
+  .paket + .paket{border-top:2px dashed var(--garisk);margin-top:24px;padding-top:20px}
+
+  .okhead{text-align:center;margin-bottom:18px}
+  .okic{width:60px;height:60px;border-radius:50%;background:var(--biru);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+  .okic svg{width:55%;height:55%}
+  .okic.sampai{background:var(--hijau)}
+  .okic.retur{background:var(--kabut);color:var(--birutua)}
+  h1,h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .oid{color:var(--redup);font-size:13px;font-weight:500;margin-top:6px}
+  .lencana{display:inline-block;margin-top:10px;background:var(--oranye);color:var(--tinta);font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px}
+
+  .card{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:16px;margin-bottom:14px}
+  .ct{font-size:15px;font-weight:800;margin-bottom:12px}
+
+  .kini{background:var(--kabut);border-radius:12px;padding:12px 14px}
+  .kini .l{font-size:12px;font-weight:600;color:var(--redup)}
+  .kini .t{font-size:15px;font-weight:800;color:var(--birutua);margin-top:2px}
+  .kini .j{font-size:12.5px;font-weight:500;color:var(--isi);margin-top:2px}
+  .kini + .codbox{margin-top:14px}
+
+  .codbox{background:#FFF8D6;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .codbox .l{font-size:13px;font-weight:600;color:var(--isi)}
+  .codbox .s{font-size:12px;font-weight:500;color:var(--redup);margin-top:2px}
+  .codbox b{font-size:20px;font-weight:800;color:var(--birutua);white-space:nowrap}
+
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--isi);padding:9px 0;border-top:1px solid var(--garis)}
+  .row:first-of-type{border-top:0;padding-top:0}
+  .row span{flex-shrink:0}
+  .row b{min-width:0;overflow-wrap:anywhere;color:var(--tinta);font-weight:700;text-align:right}
+  .copy{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--garisk);color:var(--birutua);font:inherit;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer;margin-left:6px}
+  .copy.ok{border-color:var(--hijau);color:var(--hijau)}
+
+  ol.rw{list-style:none}
+  ol.rw li{position:relative;padding:0 0 16px 26px;font-size:14px;font-weight:500;color:var(--isi)}
+  ol.rw li:last-child{padding-bottom:0}
+  ol.rw li::before{content:"";position:absolute;left:4px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--garisk)}
+  ol.rw li::after{content:"";position:absolute;left:8px;top:19px;bottom:1px;width:2px;background:var(--garis)}
+  ol.rw li:last-child::after{display:none}
+  ol.rw li.baru{color:var(--tinta);font-weight:700}
+  ol.rw li.baru::before{background:var(--biru);box-shadow:0 0 0 4px var(--kabut)}
+  ol.rw li.toko::before{background:var(--kuning)}
+  ol.rw li.masalah::before{background:var(--oranye)}
+  ol.rw .j{display:block;font-size:12px;font-weight:500;color:var(--redup);margin-top:1px}
+
+  .btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 18px;border-radius:var(--r-tombol);font-size:15px;font-weight:700;border:1.5px solid transparent;font-family:inherit;text-align:center;cursor:pointer}
+  .btn-kuning{background:var(--kuning);color:var(--birutua)}
+  .btn-garis{background:#fff;color:var(--birutua);border-color:var(--birutua)}
+  .note{color:var(--redup);font-size:12px;font-weight:500;text-align:center;margin-top:14px}
+
+  .pesan{text-align:center;margin-top:16px}
+  .pesan p{color:var(--isi);font-size:14px;font-weight:500;line-height:1.6;margin:10px 0 16px}
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const garis = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const STATUS = {
+    dikemas: ['Paket sedang dikemas', garis('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>')],
+    dikirim: ['Paket dalam perjalanan', garis('<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>')],
+    sampai: ['Paket sudah sampai', garis('<path d="M20 6 9 17l-5-5"/>')],
+    retur: ['Paket dikembalikan', garis('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>')],
+  };
+
+  // Halaman lacak resmi tiap kurir. Kurir yang tidak dikenal: tombolnya tidak ditampilkan.
+  // Urutan penting: J&T Cargo harus dicek sebelum J&T.
+  const SITUS_KURIR = [
+    [/^(jtcargo|jtkargo)/, 'https://www.jtcargo.id/'],
+    [/^(jnt|jt)/, 'https://www.jet.co.id/track'],
+    [/^jne/, 'https://www.jne.co.id/tracking-package'],
+    [/^sicepat/, 'https://www.sicepat.com/checkAwb'],
+    [/^(ide|idx|idexpress)/, 'https://idexpress.com/lacak-paket'],
+    [/^sap/, 'https://www.sapx.id/id'],
+    [/^ninja/, 'https://www.ninjaxpress.co/id-id/tracking'],
+    [/^anteraja/, 'https://anteraja.id/tracking'],
+    [/^pos/, 'https://www.posindonesia.co.id/id/tracking'],
+    [/^lion/, 'https://lionparcel.com/track/stt'],
+    [/^tiki/, 'https://www.tiki.id/id/track'],
+    [/^(spx|shopee)/, 'https://spx.co.id/'],
+    [/^wahana/, 'https://www.wahana.com/'],
+  ];
+  function situsKurir(nama) {
+    const k = String(nama || '').toLowerCase().replace(/[^a-z]/g, '');
+    const cocok = SITUS_KURIR.find(([pola]) => pola.test(k));
+    return cocok ? cocok[1] : null;
+  }
+
+  // Semua waktu ditampilkan dalam WIB, apa pun zona waktu HP pembeli.
+  function format(iso, opsi) {
+    const t = iso ? new Date(iso) : null;
+    if (!t || isNaN(t)) return '';
+    return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', ...opsi }).format(t);
+  }
+  const tanggal = (iso) => format(iso, { day: 'numeric', month: 'short' });
+  const hari = (iso) => format(iso, { weekday: 'long' });
+  const jam = (iso) => format(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(':', '.');
+
+  // Teks dari server selalu lewat textContent, tidak pernah innerHTML.
+  function el(tag, cls, isi) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (isi !== undefined && isi !== null) e.textContent = isi;
+    return e;
+  }
+  function tambah(induk, ...anak) {
+    anak.forEach((a) => a && induk.append(a));
+    return induk;
+  }
+
+  function tombolSalin(teks) {
+    const b = el('button', 'copy', 'Salin');
+    b.type = 'button';
+    let t;
+    b.addEventListener('click', async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(teks); } catch (e) { ok = false; }
+      b.textContent = ok ? 'Tersalin' : 'Gagal';
+      b.classList.toggle('ok', ok);
+      clearTimeout(t);
+      t = setTimeout(() => { b.textContent = 'Salin'; b.classList.remove('ok'); }, 1500);
+    });
+    return b;
+  }
+
+  function baris(label, nilai) {
+    if (!nilai) return null;
+    return tambah(el('div', 'row'), el('span', '', label), el('b', '', nilai));
+  }
+
+  function bagianPaket(p, urut, banyak) {
+    const bagian = el('section', 'paket');
+    const status = STATUS[p.status] ? p.status : 'dikirim';
+    const [judul, ikon] = STATUS[status];
+    const kurir = [p.kurir, p.layanan].filter(Boolean).join(' ');
+    const riwayat = p.riwayat || [];
+
+    if (banyak > 1) bagian.append(el('p', 'nomor', 'Paket ' + (urut + 1) + ' dari ' + banyak));
+
+    const bulat = el('div', 'okic ' + status);
+    bulat.setAttribute('aria-hidden', 'true');
+    bulat.innerHTML = ikon;
+    bagian.append(tambah(
+      el('div', 'okhead'),
+      bulat,
+      el(banyak > 1 ? 'h2' : 'h1', '', judul),
+      el('div', 'oid', [kurir, p.tujuan && 'ke ' + p.tujuan].filter(Boolean).join(' · ')),
+      p.lencana && el('span', 'lencana', p.lencana),
+    ));
+
+    // Posisi terakhir + COD
+    const atas = el('section', 'card');
+    const baru = riwayat[0];
+    if (baru) {
+      const kapan = [[hari(baru.waktu), tanggal(baru.waktu)].filter(Boolean).join(', '), jam(baru.waktu) && jam(baru.waktu) + ' WIB'];
+      atas.append(tambah(
+        el('div', 'kini'),
+        el('div', 'l', 'Posisi terakhir'),
+        el('div', 't', baru.ket),
+        el('div', 'j', kapan.filter(Boolean).join(' · ')),
+      ));
+    }
+    // Paket yang sudah sampai atau retur tidak lagi menagih uang ke pembeli.
+    if (p.cod !== null && p.cod !== undefined && status !== 'sampai' && status !== 'retur') {
+      atas.append(tambah(
+        el('div', 'codbox'),
+        tambah(el('div'), el('div', 'l', 'Bayar ke kurir saat paket datang'), el('div', 's', 'Siapkan uang pas ya, Kak.')),
+        el('b', '', 'Rp' + Number(p.cod).toLocaleString('id-ID')),
+      ));
+    }
+    if (atas.childElementCount) bagian.append(atas);
+
+    // Rincian
+    const resi = baris('Nomor resi', p.resi);
+    if (resi) resi.lastChild.append(tombolSalin(p.resi));
+    const rincian = tambah(el('section', 'card'),
+      el('div', 'ct', 'Rincian pesanan'),
+      baris('Barang', p.produk), baris('Kurir', kurir), resi, baris('Tujuan', p.tujuan));
+    if (rincian.childElementCount > 1) bagian.append(rincian);
+
+    // Riwayat: urutan dari server (terbaru di atas)
+    if (riwayat.length) {
+      const daftar = el('ol', 'rw');
+      riwayat.forEach((r, i) => {
+        // Dua titik dari toko sendiri bertitik kuning.
+        const toko = /^(pesanan dikemas|paket dijemput kurir)/i.test(r.ket);
+        const kelas = [i === 0 && 'baru', toko && 'toko', i === 0 && p.lencana && 'masalah'].filter(Boolean).join(' ');
+        daftar.append(tambah(
+          el('li', kelas, r.ket),
+          el('span', 'j', [tanggal(r.waktu), jam(r.waktu)].filter(Boolean).join(' · ')),
+        ));
+      });
+      bagian.append(tambah(el('section', 'card'), el('div', 'ct', 'Riwayat perjalanan'), daftar));
+    }
+
+    const situs = situsKurir(p.kurir);
+    if (situs) {
+      const a = el('a', 'btn btn-garis', 'Cek di situs ' + p.kurir);
+      a.href = situs;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      bagian.append(a);
+    }
+    return bagian;
+  }
+
+  function tampil(id) {
+    ['memuat', 'tidakberlaku', 'putus', 'isi'].forEach((x) => { $(x).hidden = x !== id; });
+  }
+
+  function gambar(data) {
+    const sapa = el('p', 'sapa', 'Halo, ');
+    sapa.append(el('b', '', data.sapaan ? 'Kak ' + data.sapaan : 'Kak'), ' 👋');
+    const diperbarui = [tanggal(data.diperbarui), jam(data.diperbarui) && jam(data.diperbarui) + ' WIB'].filter(Boolean).join(', ');
+    $('isi').replaceChildren(
+      sapa,
+      ...data.paket.map((p, i) => bagianPaket(p, i, data.paket.length)),
+      el('p', 'note', 'Diperbarui otomatis' + (diperbarui ? ' · terakhir ' + diperbarui : '')),
+    );
+    tampil('isi');
+  }
+
+  async function muat() {
+    tampil('memuat');
+    const bagian = location.pathname.split('/').filter(Boolean);
+    const kode = bagian[0] === 'lacak' ? bagian[1] : '';
+    if (!kode) return tampil('tidakberlaku');
+
+    let res;
+    try {
+      res = await fetch('/api/lacak?kode=' + encodeURIComponent(kode), { cache: 'no-store' });
+    } catch (e) {
+      return tampil('putus');
+    }
+    try {
+      const data = res.ok ? await res.json() : null;
+      if (!data || !data.ok || !data.paket || !data.paket.length) return tampil('tidakberlaku');
+      gambar(data);
+    } catch (e) {
+      tampil('tidakberlaku');
+    }
+  }
+
+  $('cobalagi').addEventListener('click', muat);
+  muat();
+</script>
