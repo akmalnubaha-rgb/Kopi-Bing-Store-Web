@@ -1,0 +1,6 @@
+{
+  "dicek": "2026-12-04",
+  "catatan": "Angka 'terjual' yang tampil di toko (seumur toko). shopee = Seller Centre statistics.sold_count, dijumlah per kopi. tiktok_tokopedia = halaman toko tokopedia.com/nuba-official (listing sudah digabung dengan TikTok Shop), angka bulat ke bawah seperti '4rb+'.",
+  "shopee": {"robusta-sidikalang":552,"robusta-gayo":386,"arabika-gn-halu":380,"arabika-gayo-wine":283,"arabika-aceh-gayo":179,"robusta-lampung":153,"arabika-toraja":130,"arabika-ijen-geisha":124,"espresso-bold-blend":111,"robusta-lanang":104,"robusta-java-perfecto":85,"arabusta-blend-50-50":83,"premium-blend-a70":55,"arabika-gn-puntang":45,"arabika-yellow-caturra":31,"arabika-papua-wamena":29,"robusta-toraja":0,"robusta-temanggung":0},
+  "tiktok_tokopedia": {"robusta-sidikalang":4000,"robusta-gayo":1000,"arabika-gn-halu":750,"robusta-lampung":750,"espresso-bold-blend":500,"arabika-gayo-wine":500,"arabika-aceh-gayo":500,"robusta-java-perfecto":250,"arabusta-blend-50-50":250,"robusta-lanang":250,"arabika-toraja":250,"arabika-ijen-geisha":100,"premium-blend-a70":100,"robusta-toraja":100,"robusta-temanggung":100,"arabika-gn-puntang":100,"arabika-papua-wamena":90,"arabika-yellow-caturra":80}
+}

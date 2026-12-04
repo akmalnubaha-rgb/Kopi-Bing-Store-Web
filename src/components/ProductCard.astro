@@ -2,6 +2,8 @@
 const { p } = Astro.props;
 const rb = (n)=> "Rp " + n.toLocaleString('id-ID');
 const tagTeks = p.taste === 'pahit' ? 'PAHIT' : (p.taste==='asem' ? 'ASAM' : 'SEIMBANG');
+import { labelTerjual } from '../data/terjual.js';
+const terjual = labelTerjual(p.slug);
 import fs from 'node:fs';
 import path from 'node:path';
 const real = fs.existsSync(path.join(process.cwd(), 'public', 'img', 'real', `${p.slug}.webp`));
@@ -19,6 +21,7 @@ const foto = real ? `/img/real/${p.slug}.webp` : `/img/${p.slug}.webp`;
     <div class="nm">{p.name}</div>
     <div class="price">{rb(p.prices[100])} <small>/100 gr</small></div>
     {p.prices[1000] && <div class="kg">1 kg {rb(p.prices[1000])}</div>}
+    {terjual && <div class="sold">{terjual}</div>}
   </div>
 </a>
 <style>
@@ -43,4 +46,5 @@ const foto = real ? `/img/real/${p.slug}.webp` : `/img/${p.slug}.webp`;
   .price{ white-space:nowrap; }
   .price small{ font-size:11px; font-weight:600; color:var(--redup); }
   .kg{ font-size:11px; color:var(--redup); margin-top:2px; }
+  .sold{ font-size:12px; font-weight:700; color:var(--birutua); margin-top:5px; padding-top:6px; border-top:1px solid var(--garis); }
 </style>
