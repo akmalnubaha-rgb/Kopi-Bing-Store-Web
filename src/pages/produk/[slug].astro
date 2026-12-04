@@ -19,6 +19,8 @@ const asalTeks = p.origin === 'Indonesia' ? '' : (p.cat === 'blend' ? `Komposisi
 const vg = VARIANT_G[p.slug] || {};
 const fmt = (n)=> "Rp " + n.toLocaleString('id-ID');
 const grinds = ["Halus","Sedang","Kasar","Biji utuh"];
+// Pilihan awal 100gr, sama dengan harga "mulai" di kartu (keputusan Bambang 4 Des 2026; 100g = 41% penjualan).
+const DEF_G = 100;
 const weights = [{g:100,label:"100gr"},{g:250,label:"250gr"},{g:500,label:"500gr"},{g:1000,label:"1kg"}];
 const defGrind = "Halus";
 const rows = [
@@ -82,7 +84,7 @@ const jsonLd = {
       </div>
       <h1>{p.name}</h1>
       {terjual && <div class="terjual"><Icon name="cart" />{terjual}</div>}
-      <div class="harga"><span class="hg" id="hargaBig">{fmt(p.prices[250])}</span><span class="hper" id="hargaPer">/ 250 gr</span></div>
+      <div class="harga"><span class="hg" id="hargaBig">{fmt(p.prices[DEF_G])}</span><span class="hper" id="hargaPer">/ {DEF_G} gr</span></div>
       <p class="desc">{p.desc}{asalTeks && <> <span class="asal">{asalTeks}</span></>}</p>
 
       <div class="kartu" data-muncul>
@@ -102,7 +104,7 @@ const jsonLd = {
         <div class="lbl">Pilih berat</div>
         <div class="chips" id="weights">
           {weights.map((w,i)=>(
-            <button class={"chip" + (i===1?' on':'')} data-g={w.g} data-price={p.prices[w.g]}>
+            <button class={"chip" + (w.g===DEF_G?' on':'')} data-g={w.g} data-price={p.prices[w.g]}>
               {w.g===1000 && hemat>0 && <em class="hemat">HEMAT {Math.round(hemat/1000)}RB</em>}
               <b>{w.g>=1000?'1 kg':w.g+' gr'}</b><small>{rb(p.prices[w.g])}</small>
             </button>
@@ -126,8 +128,8 @@ const jsonLd = {
 
     <div class="buybar">
       <div class="bmeta">
-        <div class="bsel" id="selInfo">250gr &middot; {defGrind}</div>
-        <div class="bprice" id="selPrice">{fmt(p.prices[250])}</div>
+        <div class="bsel" id="selInfo">{DEF_G}gr &middot; {defGrind}</div>
+        <div class="bprice" id="selPrice">{fmt(p.prices[DEF_G])}</div>
       </div>
       <button class="btn btn-garis" id="addBtn"><Icon name="plus" /><span>Keranjang</span></button>
       <button class="btn btn-kuning" id="buyBtn">Beli langsung</button>
@@ -194,7 +196,7 @@ const jsonLd = {
   </style>
 
   <script define:vars={{ product:{ slug:p.slug, name:p.name, prices:p.prices, vg: vg }, IK }}>
-    let g=250, grind = document.querySelector('#grinds .chip.on').dataset.grind;
+    let g=+document.querySelector('#weights .chip.on').dataset.g, grind = document.querySelector('#grinds .chip.on').dataset.grind;
     const fmt=(n)=>"Rp "+n.toLocaleString('id-ID');
     // Skrip ini inline (define:vars) jadi tidak bisa impor safeLp dari scalev.js.
     // Aturannya harus sama: tanpa saringan, lp="/situs-lain.com" jadi "//situs-lain.com" (open redirect).
@@ -265,7 +267,7 @@ const jsonLd = {
         if(th) th.addEventListener('click',function(){ gs.scrollTo({left:gs.clientWidth,behavior:'smooth'}); });
       }
     })();
-    kbTrack('ViewContent',{content_ids:[product.slug],content_name:product.name,content_type:'product',value:product.prices[250],currency:'IDR'});
+    kbTrack('ViewContent',{content_ids:[product.slug],content_name:product.name,content_type:'product',value:product.prices[g],currency:'IDR'});
   </script>
 
   <!-- Penguras antrean. Script ini modul (tanpa define:vars) supaya bisa mengimpor
