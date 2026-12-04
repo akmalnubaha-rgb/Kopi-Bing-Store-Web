@@ -2,120 +2,120 @@
   "marketplace_dicek": "2026-12-04",
   "wa_web_sampai": "2026-11",
   "data": {
-    "arabika-aceh-gayo": 1311,
-    "arabika-gayo-wine": 1216,
-    "arabika-gn-halu": 2068,
-    "arabika-gn-puntang": 282,
-    "arabika-ijen-geisha": 462,
-    "arabika-papua-wamena": 258,
-    "arabika-toraja": 551,
-    "arabika-yellow-caturra": 189,
-    "arabusta-blend-50-50": 603,
-    "espresso-bold-blend": 1035,
-    "premium-blend-a70": 388,
-    "robusta-gayo": 3124,
-    "robusta-java-perfecto": 504,
-    "robusta-lampung": 1130,
-    "robusta-lanang": 509,
-    "robusta-sidikalang": 5490,
+    "arabika-aceh-gayo": 1335,
+    "arabika-gayo-wine": 1232,
+    "arabika-gn-halu": 2100,
+    "arabika-gn-puntang": 286,
+    "arabika-ijen-geisha": 565,
+    "arabika-papua-wamena": 259,
+    "arabika-toraja": 565,
+    "arabika-yellow-caturra": 196,
+    "arabusta-blend-50-50": 641,
+    "espresso-bold-blend": 1064,
+    "premium-blend-a70": 418,
+    "robusta-gayo": 3481,
+    "robusta-java-perfecto": 649,
+    "robusta-lampung": 1149,
+    "robusta-lanang": 519,
+    "robusta-sidikalang": 5560,
     "robusta-temanggung": 413,
-    "robusta-toraja": 217
+    "robusta-toraja": 250
   },
   "rincian": {
     "arabika-aceh-gayo": {
       "shopee": 179,
       "tiktok_tokopedia": 500,
-      "wa": 482,
+      "wa": 506,
       "web": 150
     },
     "arabika-gayo-wine": {
       "shopee": 283,
       "tiktok_tokopedia": 500,
-      "wa": 334,
+      "wa": 350,
       "web": 99
     },
     "arabika-gn-halu": {
       "shopee": 380,
       "tiktok_tokopedia": 750,
-      "wa": 803,
+      "wa": 835,
       "web": 135
     },
     "arabika-gn-puntang": {
       "shopee": 45,
       "tiktok_tokopedia": 100,
-      "wa": 107,
+      "wa": 111,
       "web": 30
     },
     "arabika-ijen-geisha": {
       "shopee": 124,
-      "tiktok_tokopedia": 116,
-      "wa": 155,
+      "tiktok_tokopedia": 198,
+      "wa": 176,
       "web": 67
     },
     "arabika-papua-wamena": {
       "shopee": 29,
       "tiktok_tokopedia": 90,
-      "wa": 103,
+      "wa": 104,
       "web": 36
     },
     "arabika-toraja": {
       "shopee": 130,
       "tiktok_tokopedia": 250,
-      "wa": 131,
+      "wa": 145,
       "web": 40
     },
     "arabika-yellow-caturra": {
       "shopee": 31,
       "tiktok_tokopedia": 80,
-      "wa": 54,
+      "wa": 61,
       "web": 24
     },
     "arabusta-blend-50-50": {
       "shopee": 83,
-      "tiktok_tokopedia": 250,
-      "wa": 164,
+      "tiktok_tokopedia": 276,
+      "wa": 176,
       "web": 106
     },
     "espresso-bold-blend": {
       "shopee": 111,
       "tiktok_tokopedia": 500,
-      "wa": 291,
+      "wa": 320,
       "web": 133
     },
     "premium-blend-a70": {
       "shopee": 55,
-      "tiktok_tokopedia": 100,
-      "wa": 111,
+      "tiktok_tokopedia": 118,
+      "wa": 123,
       "web": 122
     },
     "robusta-gayo": {
       "shopee": 386,
-      "tiktok_tokopedia": 1163,
-      "wa": 1260,
+      "tiktok_tokopedia": 1491,
+      "wa": 1289,
       "web": 315
     },
     "robusta-java-perfecto": {
       "shopee": 85,
-      "tiktok_tokopedia": 260,
-      "wa": 113,
+      "tiktok_tokopedia": 394,
+      "wa": 124,
       "web": 46
     },
     "robusta-lampung": {
       "shopee": 153,
       "tiktok_tokopedia": 750,
-      "wa": 180,
+      "wa": 199,
       "web": 47
     },
     "robusta-lanang": {
       "shopee": 104,
       "tiktok_tokopedia": 250,
-      "wa": 106,
+      "wa": 116,
       "web": 49
     },
     "robusta-sidikalang": {
       "shopee": 552,
-      "tiktok_tokopedia": 4000,
-      "wa": 719,
+      "tiktok_tokopedia": 4042,
+      "wa": 747,
       "web": 219
     },
     "robusta-temanggung": {
@@ -126,8 +126,8 @@
     },
     "robusta-toraja": {
       "shopee": 0,
-      "tiktok_tokopedia": 114,
-      "wa": 64,
+      "tiktok_tokopedia": 142,
+      "wa": 69,
       "web": 39
     }
   }

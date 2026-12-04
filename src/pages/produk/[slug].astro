@@ -85,7 +85,15 @@ const jsonLd = {
       <h1>{p.name}</h1>
       {terjual && <div class="terjual"><Icon name="cart" />{terjual}</div>}
       <div class="harga"><span class="hg" id="hargaBig">{fmt(p.prices[DEF_G])}</span><span class="hper" id="hargaPer">/ {DEF_G} gr</span></div>
-      <p class="desc">{p.desc}{asalTeks && <> <span class="asal">{asalTeks}</span></>}</p>
+      {p.deskripsi ? (
+        <div class="dpj" id="dpj">
+          <div class="dpj-isi">{p.deskripsi.map(t => <p class="desc">{t}</p>)}</div>
+          <button class="dpj-btn" type="button" aria-expanded="false" onclick="const d=this.parentElement;const b=d.classList.toggle('buka');this.setAttribute('aria-expanded',b);this.textContent=b?'Tutup':'Lihat selengkapnya';">Lihat selengkapnya</button>
+        </div>
+      ) : (
+        <p class="desc">{p.desc}{asalTeks && <> <span class="asal">{asalTeks}</span></>}</p>
+      )}
+
 
       <div class="kartu" data-muncul>
         <div class="kt">Rasanya</div>
@@ -165,6 +173,11 @@ const jsonLd = {
     .desc{ font-size:14px; line-height:1.57; color:var(--isi); margin:0; }
     .kartu{ background:#fff; border:1px solid var(--garis); border-radius:var(--r-kartu); padding:16px; display:flex; flex-direction:column; gap:12px; }
     .kt{ font-size:15px; font-weight:800; color:var(--tinta); }
+    .dpj-isi{ display:flex; flex-direction:column; gap:10px; max-height:calc(14px*1.57*4); overflow:hidden; position:relative; }
+    .dpj-isi::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:30px; background:linear-gradient(rgba(242,246,247,0),var(--latar, #F2F6F7)); }
+    .dpj.buka .dpj-isi{ max-height:none; }
+    .dpj.buka .dpj-isi::after{ display:none; }
+    .dpj-btn{ margin-top:4px; padding:4px 0; background:none; border:0; color:var(--biru); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
     .bars{ display:flex; flex-direction:column; gap:10px; }
     .brow{ display:flex; align-items:center; gap:10px; }
     .bk{ width:52px; font-size:13px; font-weight:700; color:var(--birutua); }
