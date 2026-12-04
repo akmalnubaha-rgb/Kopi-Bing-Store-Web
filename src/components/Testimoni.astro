@@ -1,0 +1,65 @@
+---
+// Testimoni pembeli per kopi. Data: src/data/testimoni.json (node scripts/testimoni.mjs).
+import data from '../data/testimoni.json';
+const { slug } = Astro.props;
+const t = data[slug];
+const AWAL = 3;
+const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const tgl = (s) => { const [y, m] = s.split('-'); return `${bulan[+m - 1]} ${y}`; };
+// Ulasan marketplace sering berbentuk isian "Rasa:enak Kualitas:bagus". Labelnya ditebalkan, kata-katanya tidak diubah.
+const LABEL = ['tekstur di mulut','tekstur gilingan','aroma manis fermentasi','asam buah merah','aroma floral','body kopi','rasa winey','rasa pahit','rasa asam','rasa manis','rasa kopi','keasaman kopi','kualitas produk','product quality','penampakan kopi sebelum dan setelah diseduh','rasanya','rasakan','rasa','kualitas','tekstur','aroma','keasaman','asam','pahit','kadaluarsa','keaslian','rekomendasi']
+  .map(x => x.replace(/ /g, '\\s')).join('|');
+const potong = (s) => {
+  const out = []; let last = 0, m;
+  const re = new RegExp(`(^|\\s|\\.)(${LABEL})\\s*:\\s*`, 'gi');
+  while ((m = re.exec(s))) {
+    if (m.index + m[1].length > last) out.push({ t: s.slice(last, m.index + m[1].length) });
+    out.push({ b: m[2] + ': ' }); last = re.lastIndex;
+  }
+  out.push({ t: s.slice(last) });
+  return out.filter(x => (x.t ?? x.b).length);
+};
+const kartu = (r) => ({ ...r, seg: potong(r.isi) });
+const list = t ? t.list.map(kartu) : [];
+const sumber = t ? [...new Set(t.list.map(r => r.sumber))] : [];
+---
+{list.length > 0 && (
+  <section class="testi" data-muncul>
+    <div class="th">
+      <h2>Kata pembeli</h2>
+      <span class="ts">dari {sumber.join(', ').replace(/, ([^,]*)$/, ' & $1')}</span>
+    </div>
+    <ul class="tl">
+      {list.map((r, i) => (
+        <li class={"tk" + (i >= AWAL ? ' lebih' : '')}>
+          {r.bintang > 0 && <div class="bt" aria-label={`${r.bintang} dari 5 bintang`}>{'★'.repeat(r.bintang)}<span>{'★'.repeat(5 - r.bintang)}</span></div>}
+          <p class="isi">{r.seg.map(x => x.b ? <b>{x.b}</b> : x.t)}</p>
+          <div class="sp"><span class="nm">{r.nama}</span><span class={"src s-" + r.sumber.split(' ')[0].toLowerCase()}>{r.sumber}</span><span class="tg">{tgl(r.tanggal)}</span></div>
+        </li>
+      ))}
+    </ul>
+    {list.length > AWAL && <button class="tmore" type="button" onclick="this.closest('.testi').classList.add('buka');this.remove()">Lihat {list.length - AWAL} ulasan lainnya</button>}
+  </section>
+)}
+<style>
+  .testi{ margin-top:4px; }
+  .th{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .th h2{ font-size:18px; font-weight:800; color:var(--tinta); margin:0; }
+  .ts{ font-size:12px; color:var(--redup); }
+  .tl{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .tk{ background:#fff; border:1px solid var(--garis); border-radius:var(--r-kartu, 14px); padding:12px 14px; }
+  .tk.lebih{ display:none; }
+  .testi.buka .tk.lebih{ display:block; }
+  .bt{ color:#F5A623; font-size:13px; letter-spacing:1px; margin-bottom:4px; }
+  .bt span{ color:var(--garis); }
+  .isi{ font-size:14px; line-height:1.55; color:var(--isi); margin:0; overflow-wrap:anywhere; }
+  .isi b{ font-weight:700; color:var(--tinta); }
+  .sp{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--redup); }
+  .nm{ font-weight:700; color:var(--tinta); }
+  .src{ font-size:10px; font-weight:700; letter-spacing:.03em; padding:2px 7px; border-radius:6px; background:var(--kabut); color:var(--birutua); }
+  .s-whatsapp{ background:#E4F5EA; color:#1C6B3A; }
+  .s-shopee{ background:#FDEBE5; color:#B4401E; }
+  .s-tiktok{ background:#EDEDF0; color:#222; }
+  .tg{ margin-left:auto; }
+  .tmore{ margin-top:10px; width:100%; padding:11px; border-radius:12px; border:1px solid var(--garisk); background:#fff; color:var(--birutua); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+</style>

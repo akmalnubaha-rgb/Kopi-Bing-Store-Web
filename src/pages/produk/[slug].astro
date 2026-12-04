@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import { products } from '../../data/products.js';
 import { VARIANT_G } from '../../data/scalev.js';
 import Icon from '../../components/Icon.astro';
+import { labelTerjual } from '../../data/terjual.js';
+import Testimoni from '../../components/Testimoni.astro';
 import { svgIkon } from '../../data/ikon.js';
 const IK = { cek: svgIkon('check'), tambah: svgIkon('plus') };
 import fs from 'node:fs';
@@ -11,6 +13,9 @@ export function getStaticPaths(){
   return products.map(p => ({ params:{ slug:p.slug }, props:{ p } }));
 }
 const { p } = Astro.props;
+const terjual = labelTerjual(p.slug);
+// Asal kopi pindah ke deskripsi (keputusan Bambang 4 Des). Blend = komposisi; "Indonesia" saja tidak informatif, jadi dilewati.
+const asalTeks = p.origin === 'Indonesia' ? '' : (p.cat === 'blend' ? `Komposisi: ${p.origin}.` : `Asal kopi: ${p.origin}.`);
 const vg = VARIANT_G[p.slug] || {};
 const fmt = (n)=> "Rp " + n.toLocaleString('id-ID');
 const grinds = ["Halus","Sedang","Kasar","Biji utuh"];
@@ -76,9 +81,9 @@ const jsonLd = {
         <span class="tag t-kabut">{p.roast.toUpperCase()}</span>
       </div>
       <h1>{p.name}</h1>
-      <div class="asal">{p.origin}</div>
+      {terjual && <div class="terjual"><Icon name="cart" />{terjual}</div>}
       <div class="harga"><span class="hg" id="hargaBig">{fmt(p.prices[250])}</span><span class="hper" id="hargaPer">/ 250 gr</span></div>
-      <p class="desc">{p.desc}</p>
+      <p class="desc">{p.desc}{asalTeks && <> <span class="asal">{asalTeks}</span></>}</p>
 
       <div class="kartu" data-muncul>
         <div class="kt">Rasanya</div>
@@ -115,6 +120,8 @@ const jsonLd = {
       </div>
 
       <div class="jamin">Digiling saat kamu pesan &middot; COD bisa &middot; dikirim dari Cilegon</div>
+
+      <Testimoni slug={p.slug} />
     </div>
 
     <div class="buybar">
@@ -147,7 +154,9 @@ const jsonLd = {
     .tag{ font-size:10px; font-weight:800; letter-spacing:.4px; padding:5px 9px; border-radius:6px; }
     .t-gelap{ background:var(--birutua); color:#fff; } .t-kuning{ background:var(--kuning); color:var(--birutua); } .t-kabut{ background:var(--kabut); color:var(--birutua); }
     h1{ font-size:26px; line-height:1.23; font-weight:800; color:var(--tinta); margin:-6px 0 0; }
-    .asal{ font-size:13px; font-weight:500; color:var(--redup); margin-top:-12px; }
+    .terjual{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin-top:-8px; padding:5px 11px; border-radius:999px; background:var(--kabut); color:var(--birutua); font-size:14px; font-weight:700; }
+    .terjual :global(svg){ width:16px; height:16px; }
+    .asal{ font-weight:600; color:var(--tinta); }
     .harga{ display:flex; align-items:baseline; gap:6px; }
     .hg{ font-size:28px; font-weight:800; color:var(--biru); display:inline-block; }
     .hper{ font-size:14px; font-weight:600; color:var(--redup); }
