@@ -66,6 +66,7 @@ import Icon from '../components/Icon.astro';
         <div class="line"></div>
         <div class="row"><span>Subtotal produk</span><span id="subp"></span></div>
         <div class="row"><span>Ongkir</span><span id="ship"></span></div>
+        <div class="row" id="biayaRow" style="display:none"><span>Biaya layanan Virtual Account</span><span id="biaya" style="white-space:nowrap;padding-left:12px"></span></div>
         <div class="row" id="ukrow"><span>Kode unik</span><span id="uk"></span></div>
         <div class="row total"><span id="totalLabel">Total transfer</span><span id="total"></span></div>
       </div>
@@ -332,6 +333,9 @@ import Icon from '../components/Icon.astro';
         $('items').innerHTML=lines.map(function(l){ return '<div class="it"><span>'+l.product_name+' &times; '+l.quantity+'</span><span>'+fmt(Number(l.variant_price)*l.quantity)+'</span></div>'; }).join('') || '<div class="it"><span>Pesanan kamu</span></div>';
         $('subp').textContent=fmt(o.product_price||0);
         $('ship').textContent=fmt(o.shipping_cost||0);
+        // Biaya layanan yang benar-benar tercatat di order ini, jadi order lama tetap menampilkan tarif lamanya.
+        const biaya=Number(o.service_fee||0);
+        if(biaya>0 && /^va/i.test(o.payment_method||'')){ $('biaya').textContent=fmt(biaya); $('biayaRow').style.display='flex'; }
         const uk=Number(o.unique_code_discount||0);
         if(uk>0){ $('uk').textContent='- '+fmt(uk); } else { $('ukrow').style.display='none'; }
         $('total').textContent=fmt(o.gross_revenue||0);
