@@ -60,7 +60,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
       <div class="line"></div>
       <div class="row"><span id="subLabel">Subtotal</span><span id="subtotal">Rp 0</span></div>
       <div class="row"><span>Ongkir</span><span id="ship">-</span></div>
-      <div class="row" id="biayaRow" style="display:none"><span>Biaya layanan Virtual Account</span><span id="biaya">-</span></div>
+      <div class="row" id="biayaRow" style="display:none"><span>Biaya layanan Virtual Account</span><span id="biaya" style="white-space:nowrap;padding-left:12px">-</span></div>
       <div class="row total"><span id="totalLabel">Total bayar</span><span id="total">Rp 0</span></div>
     </section>
 
@@ -272,7 +272,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
         if(!(b>=0)) throw new Error('Biaya layanan tidak terbaca');
         biayaSimpan[kunci]=b;
         if(no===biayaNo) jadi(b);
-      }).catch(function(){ if(no===biayaNo) belum('Lihat di halaman bayar'); });
+      }).catch(function(){ if(no===biayaNo) belum('Di halaman bayar'); });
     }
     function gulir(el,t){ if(el.textContent===t) return; if(window.kbGulir){ try{ window.kbGulir(el,t); return; }catch(e){} } el.textContent=t; }
     if(cart.length) trackMeta('InitiateCheckout',{content_ids:cart.map(function(i){return String(i.vid||i.slug);}),content_type:'product',num_items:cart.reduce(function(s,i){return s+i.qty;},0),value:sub,currency:'IDR'}, 'ic_'+Date.now()+'_'+Math.random().toString(36).slice(2), {});
