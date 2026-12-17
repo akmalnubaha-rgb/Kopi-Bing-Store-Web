@@ -60,7 +60,8 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
       <div class="line"></div>
       <div class="row"><span id="subLabel">Subtotal</span><span id="subtotal">Rp 0</span></div>
       <div class="row"><span>Ongkir</span><span id="ship">-</span></div>
-      <div class="row total"><span>Total bayar</span><span id="total">Rp 0</span></div>
+      <div class="row" id="biayaRow" style="display:none"><span>Biaya layanan Virtual Account</span><span id="biaya" style="white-space:nowrap;padding-left:12px">-</span></div>
+      <div class="row total"><span id="totalLabel">Total bayar</span><span id="total">Rp 0</span></div>
     </section>
 
     <button class="btn btn-kuning full" id="payBtn" disabled>Buat pesanan &amp; bayar</button>
@@ -196,7 +197,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
 
 
   <script>
-    import { pruneCart, toItems, searchLocations, postalCodes, paymentMethods, shippingOptions, createOrder, patchOrder, metaEvent, fbAttribution, iklanTerakhir, trackMeta, trackPixelOnly, analyticsItems, stashOrderMeta, sweepOrderMeta, markPurchaseFired, safeLp } from '../data/scalev.js';
+    import { pruneCart, toItems, searchLocations, postalCodes, paymentMethods, shippingOptions, checkoutSummary, createOrder, patchOrder, metaEvent, fbAttribution, iklanTerakhir, trackMeta, trackPixelOnly, analyticsItems, stashOrderMeta, sweepOrderMeta, markPurchaseFired, safeLp } from '../data/scalev.js';
 
     // --- Pengukur langkah checkout (Build DNA, 24 Sep 2026) -----------------
     // InitiateCheckout di bawah menembak TIAP halaman dimuat (termasuk muat ulang), jadi
@@ -245,6 +246,34 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
     $('subLabel').textContent='Subtotal ('+cart.reduce((s,i)=>s+i.qty,0)+' item)';
     $('subtotal').textContent=fmt(sub);
     $('total').textContent=fmt(sub);
+
+    // --- Biaya layanan Virtual Account -------------------------------------
+    // Scalev menambahkan biaya ini saat order VA dibuat. Angkanya SENGAJA tidak ditulis di sini:
+    // tarifnya berbeda tiap bank dan bisa berubah (17 Des 2026: BCA 2.800, BNI/BRI/Mandiri 3.330),
+    // jadi selalu ditanyakan ke Scalev. Kalau Scalev tidak menjawab, pembeli tetap bisa memesan;
+    // barisnya berkata jujur bahwa biaya belum termasuk, bukan menebak angka.
+    let biayaNo=0; const biayaSimpan={};
+    function tampilTotal(){
+      const no=++biayaNo, va=!!courier && /^va/.test(payMethod||'');
+      const pasang=function(teks, biaya, label){
+        $('biayaRow').style.display=va?'flex':'none';
+        $('biaya').textContent=teks; $('totalLabel').textContent=label;
+        gulir($('total'),fmt(sub+ship+biaya));
+      };
+      if(!va){ pasang('-',0,'Total bayar'); return; }
+      const kunci=[payMethod,loc.id,chosenPostal,courier.courier_service_id,courier.warehouse_unique_id].join('|');
+      const jadi=function(b){ if(b>0) pasang(fmt(b),b,'Total bayar'); else { pasang('-',0,'Total bayar'); $('biayaRow').style.display='none'; } };
+      if(kunci in biayaSimpan){ jadi(biayaSimpan[kunci]); return; }
+      const belum=function(teks){ pasang(teks,0,'Total sebelum biaya layanan'); };
+      belum('Menghitung...');
+      const batas=new Promise(function(_,tolak){ setTimeout(function(){ tolak(new Error('Biaya layanan terlalu lama')); },8000); });
+      Promise.race([atauContoh(checkoutSummary(toItems(cart), loc.id, chosenPostal, courier, payMethod),'ringkasan'), batas]).then(function(r){
+        const b=r && r.service_fee!=null && r.service_fee!=='' ? Number(r.service_fee) : NaN;
+        if(!(b>=0)) throw new Error('Biaya layanan tidak terbaca');
+        biayaSimpan[kunci]=b;
+        if(no===biayaNo) jadi(b);
+      }).catch(function(){ if(no===biayaNo) belum('Di halaman bayar'); });
+    }
     function gulir(el,t){ if(el.textContent===t) return; if(window.kbGulir){ try{ window.kbGulir(el,t); return; }catch(e){} } el.textContent=t; }
     if(cart.length) trackMeta('InitiateCheckout',{content_ids:cart.map(function(i){return String(i.vid||i.slug);}),content_type:'product',num_items:cart.reduce(function(s,i){return s+i.qty;},0),value:sub,currency:'IDR'}, 'ic_'+Date.now()+'_'+Math.random().toString(36).slice(2), {});
     if(cart.length) langkah('CO_Buka', {cara:isBuynow?'beli_langsung':'keranjang', num_items:cart.reduce(function(s,i){return s+i.qty;},0), value:sub, currency:'IDR', lp:LP||''});
@@ -292,6 +321,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
         { courier_code: 'ide', name: 'Reguler', etd: '1-2', cost: 9000,  courier_aggregator_code: 'lincah', courier_service_id: 0, warehouse_unique_id: 'dev' },
         { courier_code: 'jne', name: 'REG',     etd: '1-2', cost: 10500, courier_aggregator_code: 'lincah', courier_service_id: 0, warehouse_unique_id: 'dev' },
       ],
+      ringkasan: { service_fee: '3330.00' },
     } : null;
     async function atauContoh(janji, kunci){
       try{ return await janji; }
@@ -319,7 +349,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
         payMethod=methods[0].code;
         $('paymethods').querySelectorAll('.crow').forEach(b=>b.addEventListener('click',function(){
           $('paymethods').querySelectorAll('.crow').forEach(x=>x.classList.remove('on'));
-          this.classList.add('on'); payMethod=this.dataset.code; refreshPay();
+          this.classList.add('on'); payMethod=this.dataset.code; tampilTotal(); refreshPay();
         }));
         refreshPay();
       }catch(e){ $('paymethods').innerHTML='<div class="note err">Gagal memuat metode pembayaran.</div>'; gagal('metode_bayar', e); }
@@ -356,7 +386,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
     });
     $('postal').addEventListener('change',function(){ chosenPostal=this.value; if(chosenPostal){ loadCouriers(); } });
 
-    function resetCourier(){ courier=null; ship=0; gulir($('ship'),'-'); gulir($('total'),fmt(sub)); $('courier').innerHTML='<div class="note ktunggu">Ketik kecamatan di atas, ongkir tiap kurir langsung muncul di sini.</div>'; $('courier')._opts=null; refreshPay(); }
+    function resetCourier(){ courier=null; ship=0; gulir($('ship'),'-'); tampilTotal(); $('courier').innerHTML='<div class="note ktunggu">Ketik kecamatan di atas, ongkir tiap kurir langsung muncul di sini.</div>'; $('courier')._opts=null; refreshPay(); }
 
     // Logo kurir: pakai /img/kurir/<kode>.svg kalau berkasnya ada (KB_KURIRLOGO), kalau tidak tulisan merek berwarna.
     const KURIR={ jne:['JNE','#0B3F8F'], jnt:['J&T','#E3001B'], 'j&t':['J&T','#E3001B'], ide:['ID Express','#C8102E'], idexpress:['ID Express','#C8102E'],
@@ -372,7 +402,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
       if(!loc) return;
       const wrap=$('courierWrap'), box=$('courier');
       wrap.style.display='block'; box.innerHTML='<div class="kskel"></div><div class="kskel"></div>';
-      courier=null; ship=0; gulir($('ship'),'-'); gulir($('total'),fmt(sub)); refreshPay();
+      courier=null; ship=0; gulir($('ship'),'-'); tampilTotal(); refreshPay();
       try{
         let opts=await atauContoh(shippingOptions(toItems(cart), loc.id, chosenPostal, payMethod||'bank_transfer'), 'ongkir');
         opts=opts.filter(o=>String(o.courier_aggregator_code||'').toLowerCase()==='lincah');
@@ -386,7 +416,7 @@ const KURIRLOGO = fs.existsSync(kurirDir) ? Object.fromEntries(fs.readdirSync(ku
       const b=e.target.closest('.crow'); if(!b || !this._opts) return;
       this.querySelectorAll('.crow').forEach(x=>x.classList.remove('on')); b.classList.add('on');
       courier=this._opts[+b.dataset.i]; ship=Number(courier.cost);
-      gulir($('ship'),fmt(ship)); gulir($('total'),fmt(sub+ship));
+      gulir($('ship'),fmt(ship)); tampilTotal();
       langkah('CO_Kurir', {kurir:String(courier.courier_code||''), ongkir:ship, value:sub+ship, currency:'IDR'});
       refreshPay();
     });

@@ -88,6 +88,13 @@ export function paymentMethods(){ return get(`/public/payment-methods`).then(j=>
 export function shippingOptions(items, location_id, postal_code, payment_method="bank_transfer"){
   return post(`/public/checkout/shipping-options`, { items, destination:{ location_id, postal_code }, payment_method }).then(j=>j.data||[]);
 }
+// Rincian biaya resmi dari Scalev untuk kurir dan metode bayar terpilih. TIDAK membuat order.
+// Dipakai untuk biaya layanan (service_fee), karena tarifnya bisa berubah dan berbeda tiap bank.
+export function checkoutSummary(items, location_id, postal_code, courier, payment_method){
+  return post(`/public/checkout/summary`, { items, destination:{ location_id, postal_code },
+    courier_service_id:courier.courier_service_id, warehouse_unique_id:courier.warehouse_unique_id,
+    courier_aggregator_code:courier.courier_aggregator_code||null, payment_method });
+}
 export function createOrder(payload){
   return post(`/public/checkout`, payload);
 }
